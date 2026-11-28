@@ -1,5 +1,5 @@
 
-name: Build GameArabic V0.9
+name: Build GameArabic V1.0
 
 on:
   workflow_dispatch:
@@ -12,47 +12,54 @@ permissions:
 
 jobs:
   build:
+    name: Build GameArabic V1.0 APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v5
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extract project
         run: |
-          test -f GameArabic_V0_9_TV.zip
+          test -f GameArabic_V1_0_TV.zip
           mkdir -p source
-          unzip -q GameArabic_V0_9_TV.zip -d source
-          test -f source/GameArabic_V0_9/settings.gradle.kts
+          unzip -q GameArabic_V1_0_TV.zip -d source
+          test -f source/GameArabic_V1_0/settings.gradle.kts
+          test -f source/GameArabic_V1_0/app/build.gradle.kts
 
       - name: Build APK
-        working-directory: source/GameArabic_V0_9
+        working-directory: source/GameArabic_V1_0
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
-        run: test -s source/GameArabic_V0_9/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          test -s source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameArabic-V0.9-APK
-          path: source/GameArabic_V0_9/app/build/outputs/apk/debug/app-debug.apk
+          name: GameArabic-V1.0-APK
+          path: source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.${{ github.run_number }}
-          name: GameArabic V0.9 Build ${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: GameArabic V1.0 Build ${{ github.run_number }}
           make_latest: true
-          files: source/GameArabic_V0_9/app/build/outputs/apk/debug/app-debug.apk
+          files: source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
