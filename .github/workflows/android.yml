@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'GameArabic_Full_Test_V1.zip'
+      - 'GameArabic_Full_Test_V1_JVM17.zip'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p extracted
-          unzip -q GameArabic_Full_Test_V1.zip -d extracted
+          unzip -q GameArabic_Full_Test_V1_JVM17.zip -d extracted
           PROJECT_DIR="$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
