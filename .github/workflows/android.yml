@@ -26,37 +26,30 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Check ZIP file
+        run: |
+          test -f GameArabic_V0_7_FIXED.zip
+
       - name: Extract project
         run: |
           mkdir -p source
-          unzip -q GameArabic_V0_7.zip -d source
-          find source -name settings.gradle.kts
-
-      - name: Locate project
-        run: |
-          SETTINGS=$(find source -name settings.gradle.kts -print -quit)
-          test -n "$SETTINGS"
-          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
-
-      - name: Fix Java and Kotlin compatibility
-        run: |
-          cd "$PROJECT_DIR"
-          sed -i 's/VERSION_1_8/VERSION_17/g' app/build.gradle.kts
-          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' app/build.gradle.kts
+          unzip -q GameArabic_V0_7_FIXED.zip -d source
+          test -f source/GameArabic_V0_7/settings.gradle.kts
 
       - name: Build APK
+        working-directory: source/GameArabic_V0_7
         run: |
-          cd "$PROJECT_DIR"
-          gradle --no-daemon :app:assembleDebug
+          gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameArabic-V0.7-APK
-          path: source/**/app/build/outputs/apk/debug/app-debug.apk
+          name: GameArabic-V0.7-FIXED-APK
+          path: source/GameArabic_V0_7/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
