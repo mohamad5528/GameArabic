@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'GameArabic_Full_Test_V1_JVM17.zip'
+      - 'GameArabic_Full_Test_V1_JVM17_FIXED.zip'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -14,6 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,7 +31,8 @@ jobs:
           packages: 'platform-tools'
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle
         run: |
@@ -41,7 +43,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p extracted
-          unzip -q GameArabic_Full_Test_V1_JVM17.zip -d extracted
+          unzip -q GameArabic_Full_Test_V1_JVM17_FIXED.zip -d extracted
           PROJECT_DIR="$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")"
           test -f "$PROJECT_DIR/app/build.gradle.kts"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
