@@ -25,23 +25,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Extract project
-        run: unzip -q GameArabic_Prototype_v0_1.zip -d "$RUNNER_TEMP/gamearabic"
+        run: unzip -q GameArabic_Prototype_v0_1.zip
 
       - name: Build APK
-        working-directory: ${{ runner.temp }}/gamearabic/GameArabic_Prototype_v0_1
+        working-directory: GameArabic_Prototype_v0_1
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: GameArabic-debug-apk
-          path: ${{ runner.temp }}/gamearabic/GameArabic_Prototype_v0_1/app/build/outputs/apk/debug/app-debug.apk
+          path: GameArabic_Prototype_v0_1/app/build/outputs/apk/debug/app-debug.apk
