@@ -1,5 +1,5 @@
 
-name: Build GameArabic V1.0
+name: Build GameArabic V1.2
 
 on:
   workflow_dispatch:
@@ -12,12 +12,12 @@ permissions:
 
 jobs:
   build:
-    name: Build GameArabic V1.0 APK
+    name: Build and Publish APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -26,40 +26,40 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
+      - name: Extract V1.2 project
         run: |
-          test -f GameArabic_V1_0_TV.zip
-          mkdir -p source
-          unzip -q GameArabic_V1_0_TV.zip -d source
-          test -f source/GameArabic_V1_0/settings.gradle.kts
-          test -f source/GameArabic_V1_0/app/build.gradle.kts
+          test -f GameArabic_V1_2_Clear_Arabic.zip
+          mkdir -p extracted
+          unzip -q GameArabic_V1_2_Clear_Arabic.zip -d extracted
+          test -f extracted/GameArabic_V1_0/settings.gradle.kts
+          test -f extracted/GameArabic_V1_0/app/build.gradle.kts
 
       - name: Build APK
-        working-directory: source/GameArabic_V1_0
+        working-directory: extracted/GameArabic_V1_0
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
         run: |
-          test -s source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          test -s extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameArabic-V1.0-APK
-          path: source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          name: GameArabic-V1.2-APK
+          path: extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: GameArabic V1.0 Build ${{ github.run_number }}
+          tag_name: v1.2.${{ github.run_number }}
+          name: GameArabic V1.2 Build ${{ github.run_number }}
           make_latest: true
-          files: source/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          files: extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
