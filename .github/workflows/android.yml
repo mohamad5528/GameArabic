@@ -1,5 +1,5 @@
 
-name: Build GameArabic APK
+name: GameArabic APK Builder
 
 on:
   workflow_dispatch:
@@ -15,44 +15,43 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Android project
+      - name: Extract project
         run: |
           mkdir -p project
           unzip -q GameArabic_Full_Test_V1_JVM17_FIXED2.zip -d project
 
-      - name: Find Gradle project
-        id: gradle
+      - name: Locate Gradle
+        id: locate
         run: |
-          GRADLEW=$(find project -type f -name gradlew | head -n 1)
+          GRADLEW=$(find project -name gradlew -type f | head -1)
           if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found"
+            echo "Gradle wrapper not found"
+            echo "ZIP contents:"
+            find project -maxdepth 4 -type f | head -100
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$GRADLEW")
-          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          DIR=$(dirname "$GRADLEW")
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
           chmod +x "$GRADLEW"
 
       - name: Build APK
         run: |
-          cd "${{ steps.gradle.outputs.dir }}"
+          cd "${{ steps.locate.outputs.dir }}"
           ./gradlew assembleDebug --no-daemon
 
-      - name: Find APK
+      - name: Prepare APK
         run: |
-          APK=$(find "${{ steps.gradle.outputs.dir }}" -type f -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
-          if [ -z "$APK" ]; then
-            echo "ERROR: APK not found"
-            exit 1
-          fi
+          APK=$(find project -path "*/build/outputs/apk/debug/*.apk" -type f | head -1)
+          test -n "$APK"
           mkdir -p output
           cp "$APK" output/GameArabic.apk
 
@@ -62,10 +61,9 @@ jobs:
           name: GameArabic-APK
           path: output/GameArabic.apk
 
-      - name: Publish APK Release
+      - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-build-${{ github.run_number }}
-          name: GameArabic APK Build ${{ github.run_number }}
+          tag_name: gamearabic-${{ github.run_number }}
+          name: GameArabic ${{ github.run_number }}
           files: output/GameArabic.apk
-          make_latest: true
