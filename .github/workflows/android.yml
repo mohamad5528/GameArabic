@@ -1,5 +1,5 @@
 
-name: Build GameArabic V1.2
+name: Build GameArabic V2
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and Publish APK
+    name: Build GameArabic V2 APK
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -31,35 +31,35 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V1.2 project
+      - name: Extract V2 project
         run: |
-          test -f GameArabic_V1_2_Clear_Arabic.zip
+          test -f GameArabicV2-source.zip
           mkdir -p extracted
-          unzip -q GameArabic_V1_2_Clear_Arabic.zip -d extracted
-          test -f extracted/GameArabic_V1_0/settings.gradle.kts
-          test -f extracted/GameArabic_V1_0/app/build.gradle.kts
+          unzip -q GameArabicV2-source.zip -d extracted
+          test -f extracted/GameArabicV2/settings.gradle.kts
+          test -f extracted/GameArabicV2/app/build.gradle.kts
 
       - name: Build APK
-        working-directory: extracted/GameArabic_V1_0
+        working-directory: extracted/GameArabicV2
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Verify APK
         run: |
-          test -s extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          test -s extracted/GameArabicV2/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GameArabic-V1.2-APK
-          path: extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          name: GameArabic-V2-APK
+          path: extracted/GameArabicV2/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.${{ github.run_number }}
-          name: GameArabic V1.2 Build ${{ github.run_number }}
+          tag_name: v2.0.${{ github.run_number }}
+          name: GameArabic V2 Build ${{ github.run_number }}
           make_latest: true
-          files: extracted/GameArabic_V1_0/app/build/outputs/apk/debug/app-debug.apk
+          files: extracted/GameArabicV2/app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
